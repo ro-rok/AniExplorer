@@ -2,7 +2,7 @@
 
 Find anime through what viewers' ratings have in common: 128 numbers per title, ranked by cosine similarity.
 
-Live site: <https://ani-explorer.vercel.app/> (deployed from `main`)
+Live site: <https://aniexplorer.vercel.app/> (deployed from `main`)
 
 ![AniExplorer home page: a wall of posters behind the words "Start with one title" and a search box](docs/media/home.webp)
 

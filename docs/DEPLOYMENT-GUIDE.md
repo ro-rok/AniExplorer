@@ -1,11 +1,10 @@
 # Deployment guide
 
-The site is on Vercel (<https://ani-explorer.vercel.app/>) and runs the code on `main`. The code described here has not
-been deployed.
+The site is on Vercel (<https://aniexplorer.vercel.app/>) and runs the code on `main`.
 
-The API is part of the ModelStrata backend. Release it first; the new web app needs its endpoints.
+The API is part of the ModelStrata backend. Release it first when its endpoints change.
 
-1. **Server** (ModelStrata deployment): set `MAL_CLIENT_ID`, and add `https://ani-explorer.vercel.app` to
+1. **Server** (ModelStrata deployment): set `MAL_CLIENT_ID`, and add `https://aniexplorer.vercel.app` to
    `FRONTEND_URLS` (comma separated, no trailing slash) or the browser will be refused. Optional:
    `ANIEXPLORER_CATALOG_PAGES` (1 to 10, default 6). `ANIEXPLORER_ENABLED` must not be `0`.
 2. **Check** `GET /aniexplorer/status` until the catalog is `ready`.
