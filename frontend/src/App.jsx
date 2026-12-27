@@ -1,140 +1,55 @@
+// The home page is a film you scroll: a turning wall of posters, five titles, one real answer. The other modes are
+// pages in the same dark room. Pictures are drawn at about their own size throughout, so nothing is blown up.
+import '@fontsource-variable/league-gothic'
+import '@fontsource-variable/hanken-grotesk'
 import { useEffect } from 'react'
-import { Toaster } from 'react-hot-toast'
-import { useLenis } from './hooks'
-import { preloadCriticalImages } from './utils/imagePreloader'
-import { pingAniExplorer } from './utils/api'
-import { 
-  ErrorBoundary, 
-  AnimationErrorBoundary, 
-  Navbar,
-  LazySection
-} from './components/common'
-import HeroSection from './components/hero/HeroSection'
-import {
-  ShowcaseSection,
-  LiveSearchSection,
-  HowItWorksSection,
-  FooterSection
-} from './components/sections'
-import { EmbeddingNetwork } from './components/embedding'
+import ErrorBoundary from './components/ErrorBoundary'
+import Shell from './components/Shell'
+import './styles/base.css'
+import './styles/cinema.css'
+import './styles/pages.css'
+import './styles/final.css'
+import './motion/tabs.css'
+import Act from './motion/Act'
+import Leaving from './motion/Leaving'
+import Light from './motion/Light'
+import Orbit from './motion/Orbit'
+import { BlendStart, SideStart } from './motion/Reel'
+import About from './pages/about/About'
+import Discover from './pages/Discover'
+import Film from './pages/film/Film'
+import Fusion from './pages/Fusion'
+import Swipe from './pages/Swipe'
+import Together from './pages/Together'
+import Universe from './pages/Universe'
+import { useRoute } from './router'
 
-function App() {
-  // Initialize smooth scrolling
-  useLenis()
+// Long titles in the graph end on a whole word, so what is read aloud contains what is written.
+const wholeWords = (title, n) => (title.length > n ? `${title.slice(0, n).replace(/[\s:;,.-]*\s\S*$/, '')}…` : title)
 
-  useEffect(() => {
-    // Preload critical images
-    preloadCriticalImages()
-      .catch((error) => {
-        console.warn('Some critical images failed to preload:', error)
-      })
-
-    // Wake up the backend server
-    fetch('http://127.0.0.1:5000/')
-      .catch(() => {
-        // Silently handle the wake-up call
-      })
-
-    // Ping AniExplorer service to wake it up
-    pingAniExplorer()
-      .then((response) => {
-        console.log('AniExplorer service is alive:', response.message)
-      })
-      .catch((error) => {
-        // Silently handle the ping - service might not be running
-        console.warn('AniExplorer service ping failed:', error.message)
-      })
-  }, [])
-
-  return (
-    <div className="min-h-screen bg-true-black text-slate-100">
-      <Toaster position="top-right" />
-      
-      {/* Skip to main content link for accessibility */}
-      <a 
-        href="#main-content" 
-        className="skip-link sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-accent-blue focus:text-white focus:rounded"
-        aria-label="Skip to main content"
-      >
-        Skip to main content
-      </a>
-
-      {/* Navigation Bar */}
-      <ErrorBoundary componentName="Navigation">
-        <Navbar />
-      </ErrorBoundary>
-
-      {/* Main Content */}
-      <main id="main-content" role="main">
-        {/* Hero Section - Above the fold, load immediately */}
-        <ErrorBoundary componentName="Hero Section">
-          <AnimationErrorBoundary componentName="Hero">
-            <HeroSection />
-          </AnimationErrorBoundary>
-        </ErrorBoundary>
-
-        {/* Live Search Section - Lazy load (includes Results merged) */}
-        <LazySection>
-          <ErrorBoundary componentName="Live Search Section">
-            <AnimationErrorBoundary componentName="Live Search">
-              <LiveSearchSection />
-            </AnimationErrorBoundary>
-          </ErrorBoundary>
-        </LazySection>
-
-        {/* Showcase Section - Lazy load */}
-        <LazySection>
-          <ErrorBoundary componentName="Showcase Section">
-            <AnimationErrorBoundary componentName="Showcase">
-              <ShowcaseSection />
-            </AnimationErrorBoundary>
-          </ErrorBoundary>
-        </LazySection>
-
-        {/* Interactive Embedding Network Section - Lazy load */}
-        <LazySection>
-          <section 
-            id="interactive-demo" 
-            className="py-14 sm:py-20 px-4 sm:px-6 lg:px-8 bg-true-black"
-            aria-labelledby="interactive-demo-heading"
-          >
-            <div className="container mx-auto max-w-7xl">
-              <h2 
-                id="interactive-demo-heading"
-                className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-off-white mb-6 sm:mb-8 md:mb-10 text-center font-heading"
-              >
-                Interactive Embedding Network
-              </h2>
-              <p className="text-base sm:text-lg md:text-xl text-slate-300 text-center mb-8 sm:mb-10 md:mb-12 max-w-3xl mx-auto">
-                Explore how genre weights affect anime recommendations in real-time. 
-                This is a frontend simulation for educational purposes—adjust the sliders to see the embedding vector, similarity scores, and recommendations update instantly.
-              </p>
-              
-              <ErrorBoundary componentName="Embedding Network">
-                <AnimationErrorBoundary componentName="Embedding Network">
-                  <EmbeddingNetwork />
-                </AnimationErrorBoundary>
-              </ErrorBoundary>
-            </div>
-          </section>
-        </LazySection>
-
-        {/* How the AI Works Section - Finale, Lazy load */}
-        <LazySection>
-          <ErrorBoundary componentName="How It Works Section">
-            <AnimationErrorBoundary componentName="How It Works">
-              <HowItWorksSection />
-            </AnimationErrorBoundary>
-          </ErrorBoundary>
-        </LazySection>
-      </main>
-
-      {/* Footer Section */}
-      <ErrorBoundary componentName="Footer Section">
-        <FooterSection />
-      </ErrorBoundary>
-    </div>
-  )
+const PAGES = {
+  discover: ({ id }) => (id ? <Discover id={id} /> : <Film />),
+  fusion: () => <Act><Fusion Start={BlendStart} Light={Light} /></Act>,
+  together: () => <Act><Together Start={SideStart} /></Act>,
+  universe: ({ id }) => <Act><Universe id={id} Start={Orbit} Light={Light} cut={wholeWords} sparks /></Act>,
+  swipe: () => <Act><Swipe Light={Light} Leaving={Leaving} /></Act>,
+  about: () => <Act><About /></Act>,
 }
 
-export default App
+export default function App() {
+  const { page, id } = useRoute()
+  const Page = PAGES[page]
+  // On a phone the navigation scrolls sideways: keep the current mode in view.
+  useEffect(() => {
+    const link = document.querySelector('nav [aria-current="page"]')
+    const bar = link?.closest('nav')
+    if (bar && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = link.offsetLeft - (bar.clientWidth - link.offsetWidth) / 2
+  }, [page])
+  return (
+    <Shell page={page}>
+      <ErrorBoundary key={page}>
+        <Page id={id} />
+      </ErrorBoundary>
+    </Shell>
+  )
+}

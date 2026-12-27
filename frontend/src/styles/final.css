@@ -1,0 +1,51 @@
+/* Cinematic, final. Black room, white type. The home page lives in film/; pictures are never drawn much
+   larger than they are, so the art stays sharp. The interface is still black and white; colour belongs to the art,
+   and to person A and person B. */
+.cine {
+  --f-display: var(--display); --f-ink: #fff; --f-line: rgb(255 255 255 / 0.18); --f-track: rgb(255 255 255 / 0.22); --f-r: 10px; --f-r-in: 6px; --f-r-b: 8px; --f-gap: 6px;
+  --f-a: #2347e8; --f-on-a: #fff; --f-b: #ff5638; --f-on-b: #120604; --f-plus: #fff; --f-minus: #8b8b8b;
+}
+
+/* A title's own page: the picture hangs beside the words at its own size, over its own light */
+.stage--detail .stage__art::after { background: linear-gradient(0deg, var(--black) 1%, rgb(6 6 6 / 0.62) 40%, rgb(6 6 6 / 0.45)); }
+@media (min-width: 761px) {
+  .stage--detail .stage__key { z-index: 1; inset: 112px calc(var(--gutter) + 1vw) auto auto; width: min(420px, 31vw); aspect-ratio: 0.703; mask-image: none; border-radius: 10px; overflow: hidden; box-shadow: 0 50px 110px rgb(0 0 0 / 0.7); }
+  .stage--detail .billboard { max-width: min(820px, calc(100% - min(420px, 31vw) - 72px)); } .stage--detail .billboard__title { font-size: clamp(52px, 7.6vw, 124px); } .stage--detail .billboard__title.is-long { font-size: clamp(42px, 5.2vw, 84px); }
+}
+.composite__frames { max-width: 1040px; } .composite__frames:not(:has(li:nth-child(3))) { max-width: 860px; } .composite__frames:not(:has(li:nth-child(2))) { max-width: 460px; }
+.leads ol { max-width: 1140px; }
+
+/* Borrowed pages sit below the floating bar */
+.screen--universe, .screen--together, .screen--swipe { position: relative; isolation: isolate; padding: 112px var(--gutter) 64px; }
+.screen--universe h1, .heading--page h1, .plate-head h1 { font: 400 clamp(56px, 7vw, 108px)/0.86 var(--display); text-transform: uppercase; }
+.orrery__head p, .heading p, .plate-head p { color: var(--soft); } .screen--together h2, .bay h2, .inspector h2 { font: 400 38px/0.95 var(--display); text-transform: uppercase; }
+.glass { background: rgb(12 12 12 / 0.74); border: 1px solid rgb(255 255 255 / 0.18); border-radius: var(--f-r); backdrop-filter: blur(26px) saturate(1.4); -webkit-backdrop-filter: blur(26px) saturate(1.4); }
+.orrery .graph { margin: 0; background: rgb(6 6 6 / 0.34); border: 1px solid rgb(255 255 255 / 0.16); }
+.pair { border-radius: 5px; background: rgb(255 255 255 / 0.12); } .pair button { border-radius: 4px; } .pair button[aria-pressed='true'] { background: #fff; color: #000; }
+.bead__glass { fill: rgb(255 255 255 / 0.28); } .node.is-selected .bead__glass, .node:hover .bead__glass { fill: #fff; } .node:focus-visible .bead__glass { fill: #fff; stroke: #fff; stroke-width: 4; } .bead__more circle { fill: #fff; stroke: #0a0a0a; } .bead__more path { stroke: #000; }
+.orrery .node text { fill: #fff; stroke: rgb(0 0 0 / 0.8); } .orrery .node:not(.is-near) text { fill: rgb(255 255 255 / 0.82); } .orrery .node:not(.is-near) image { opacity: 0.6; }
+.thread path { stroke: rgb(255 255 255 / 0.34); } .thread.is-lit path { stroke: #fff; } .thread rect { fill: #fff; } .thread text { fill: #000; }
+.inspector h3 { font-size: 15px; font-weight: 700; } .inspector ul button { border-radius: 6px; } .inspector ul button:hover { background: rgb(255 255 255 / 0.14); } .inspector ul .poster { border-radius: 4px; }
+.steps button { border-radius: 4px; background: rgb(255 255 255 / 0.13); } .steps button[aria-current] { background: #fff; color: #000; }
+.btn--main { justify-content: center; background: #fff; border-color: #fff; color: #000; } .btn--main:hover:not(:disabled) { background: #ddd; } .btn--main:disabled { background: rgb(255 255 255 / 0.16); border-color: transparent; color: #fff; }
+
+.player { min-height: 380px; } .player h2 { font-size: clamp(44px, 5vw, 76px) !important; } .player--a { border-radius: var(--f-r) 0 0 var(--f-r); } .player--b { border-radius: 0 var(--f-r) var(--f-r) 0; } .player .poster { border-radius: 6px; }
+.player--b :focus-visible { outline-color: #120604; } .players .search input[type='search'] { background: rgb(6 6 6 / 0.9); border-color: rgb(6 6 6 / 0.9); color: #fff; } .players .search input:disabled { background: transparent; color: inherit; border-color: currentcolor; } .players .search input:disabled::placeholder { color: inherit; } .players .search input:focus { border-color: #fff; } .player .search__panel { color: #fff; }
+.player--b .chip { color: inherit; }
+.deal.tile, .settled > li.tile { background: var(--panel); border-radius: var(--f-r); } .deal.tile { display: grid; } .settled > li.tile { display: grid; }
+.deal label { border-radius: 6px; color: var(--soft); } .deal strong { font-size: 32px; text-transform: uppercase; color: #fff; } .deal label:hover { background: #1c1c1c; } .deal label:has(:checked) { background: #fff; color: #222; } .deal label:has(:checked) strong { color: #000; } .deal label:has(:focus-visible) { outline: 2px solid #fff; outline-offset: 3px; }
+.settled.settled h3 { font-size: 21px; display: block; } .settled h3 a { text-decoration: none; } .settled h3 a:hover { text-decoration: underline; } .settled__rank { font-size: 60px; } .settled__score { color: var(--soft); } .settled__score b { font-size: 44px; color: #fff; }
+.screen--together .notice { margin: 0 0 14px; } .screen--together .state { padding-inline: 0; }
+
+.screen--swipe { background: radial-gradient(circle at 50% 34%, #1d1d1d, transparent 62%); } .reading dt, .counts, .swipecard__synopsis { color: var(--soft); } .counts b { color: #fff; } .reading b { font-size: 46px; }
+.bay .swipecard { background: var(--panel); border: 1px solid rgb(255 255 255 / 0.3); border-radius: 10px; box-shadow: 0 40px 90px rgb(0 0 0 / 0.6); } .bay .swipecard.to-like { border-color: #fff; box-shadow: 0 0 50px rgb(255 255 255 / 0.28); }
+.swipecard__body h2 { font-size: 44px; } .bay .swipecard__hint { background: #fff; color: #000; font-size: 44px; text-transform: uppercase; border-radius: 5px; }
+.triggers { background: transparent; } .triggers button { border: 1px solid rgb(255 255 255 / 0.42); border-radius: 5px; transition: background-color 0.2s; } .triggers button:hover { background: rgb(255 255 255 / 0.16); } .triggers .is-like { background: #fff; border-color: #fff; color: #000; } .triggers .is-like:hover { background: #ddd; }
+.mix--skip { background: #3c3c3c; } .bay__log .poster { border-radius: 4px; }
+
+@media (max-width: 760px) {
+  .bar-top { position: static; padding-bottom: 6px; } .screen--universe, .screen--together, .screen--swipe { padding-top: 26px; }
+  .screen--fusion .title-card { padding-top: 26px; } .stage--detail { padding-top: 22px; } .about { padding-top: 30px; }
+  .player--a { border-radius: 10px 10px 0 0; } .player--b { border-radius: 0 0 10px 10px; } .player { min-height: 0; } .triggers { background: rgb(6 6 6 / 0.94); }
+}
+@media (prefers-reduced-transparency: reduce) { .glass { background: #0c0c0c; backdrop-filter: none; -webkit-backdrop-filter: none; } }

@@ -34,3 +34,13 @@ yarn-error.log*
 Thumbs.db
 .kiro/*
 frontend/dist/*
+
+# Credentials and keys, wherever they are
+**/.env
+**/.env.*
+!**/.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt

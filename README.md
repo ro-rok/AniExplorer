@@ -1,179 +1,85 @@
-# Anime Recommendation System
+# AniExplorer
 
-This project is an Anime Recommendation System that allows users to find anime that is similar to their favorite ones. The application uses Flask for the backend and React for the frontend. It utilizes a pre-trained model to recommend similar animes and retrieves anime details from the MyAnimeList (MAL) API.
+Find anime through what viewers' ratings have in common: 128 numbers per title, ranked by cosine similarity.
 
--[Website](http://52.201.211.120/)
+Live site: <https://ani-explorer.vercel.app/> (deployed from `main`)
 
-## Table of Contents
+![AniExplorer home page: a wall of posters behind the words "Start with one title" and a search box](docs/media/home.webp)
 
-- [Features](#features)
-- [Requirements](#requirements)
-- [Installation](#installation)
-- [Usage](#usage)
-- [API Endpoints](#api-endpoints)
-- [React Components](#react-components)
-- [Project Structure](#project-structure)
-- [License](#license)
+![Animation: search for a title, see its neighbours, blend two in Fusion, walk the Universe graph, match two people and swipe](docs/media/workflow.gif)
 
-## Features
+## Five ways to discover
 
-- Search for an anime by name.
-- Retrieve anime details using the MyAnimeList (MAL) API.
-- Find similar animes using a pre-trained model.
-- Display similar animes along with their details and similarity scores.
+| Mode | What it does |
+| --- | --- |
+| **Single-anime recommendations** | The titles nearest to one anime |
+| **Anime Fusion** | A weighted blend of two to five favourites, showing each pick's part of every score |
+| **Watch Together** | Two people on one screen; rank by weighted average or by the lower of the two scores |
+| **Anime Universe** | A similarity graph you expand title by title, with a list view for the keyboard |
+| **Swipe to Discover** | Like, pass or skip, and your choices re-rank the next card |
 
-## Requirements
+No accounts. Picks and swipe history stay in your browser.
 
-- Python 3.7+
-- Node.js 14+
-- Flask
-- React
+| | |
+| --- | --- |
+| ![One title with its details and actions](docs/media/similar.webp) | ![Universe graph of neighbouring titles with the selected one described at the side](docs/media/universe.webp) |
+| ![Watch Together ranking with each person's score on a line](docs/media/together.webp) | |
 
-## Installation
+## How recommendations work
 
-### Backend Setup
+Each title the model knows is a vector learned by collaborative filtering from viewers' ratings. The server compares
+vectors with cosine similarity, over popular, non-adult titles listed by MyAnimeList, and keeps no record of you.
+Details: [recommendation engine](docs/RECOMMENDATION-ENGINE.md) and [model provenance](docs/MODEL-PROVENANCE.md).
 
-1. **Clone the Repository:**
-
-   ```bash
-   git clone https://github.com/orangeappleak/anime_recommender.git
-   cd anime_recommender
-   ```
-
-2. **Set Up a Virtual Environment:**
-
-   ```bash
-   python3 -m venv venv
-   source venv/bin/activate  # On Windows, use `venv\Scripts\activate`
-   ```
-
-3. **Install Python Dependencies:**
-
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-4. **Load Anime ID Weights:**
-
-   - Place the `id_weights.pkl` file in the root directory of the project.
-
-5. **Set Up MyAnimeList API Client ID:**
-
-   - Replace `client_id` in the Flask app with your MAL API client ID.
-
-6. **Run the Flask Server:**
-
-   ```bash
-   python app.py
-   ```
-
-### Frontend Setup
-
-1. **Navigate to the React App Directory:**
-
-   ```bash
-   cd frontend
-   ```
-
-2. **Install Node.js Dependencies:**
-
-   ```bash
-   npm install
-   ```
-
-3. **Run the React App:**
-
-   ```bash
-   npm start
-   ```
-
-## Usage
-
-1. Open your web browser and navigate to `http://127.0.0.1:3000/`.
-2. Enter the name of an anime you like in the input field.
-3. Click on the "Find Similar Animes" button to retrieve a list of similar animes along with their details.
-
-## API Endpoints
-
-### `POST /find_similar`
-
-**Description:**  
-Finds similar animes based on the name of the anime provided.
-
-**Request Body:**
-
-```json
-{
-  "anime_name": "Your Anime Name"
-}
+```
+Browser (React, static)  →  /aniexplorer on a shared FastAPI server  →  MyAnimeList API
 ```
 
-**Response:**
+The server code lives in the [ModelStrata repository](https://github.com/ro-rok/ModelStrata/tree/main/automl-ai-backend/app/addons/aniexplorer).
+AniExplorer is a separate product: it shares that server only so that one is hosted instead of two.
 
-```json
-{
-  "similar_animes": [
-    {
-      "anime_details": {
-        "id": 12345,
-        "title": "Similar Anime Title",
-        "main_picture": {
-          "medium": "https://image.url"
-        },
-        "synopsis": "Anime synopsis",
-        ...
-      },
-      "similarity": 0.95
-    },
-    ...
-  ]
-}
+## Built with
+
+React 18, Vite, Vitest · FastAPI, NumPy · MyAnimeList API
+
+## Run it
+
+With Node 22:
+
+```bash
+cd frontend && npm ci && npm run dev
 ```
 
-**Error Responses:**
+The app expects the API at `http://localhost:8000/aniexplorer`; set `VITE_API_BASE_URL` to use another. To run the API,
+follow the [ModelStrata setup](https://github.com/ro-rok/ModelStrata#run-it) with `MAL_CLIENT_ID` from the
+[MyAnimeList API](https://myanimelist.net/apiconfig) in the server's environment. Never put it in this repository or in a
+`VITE_` variable.
 
-- `404` if the anime is not found.
-- `500` if there is a server error.
-
-## React Components
-
-### `App`
-
-- **Description:** The main component that handles the search input, fetches similar animes, and displays the results.
-
-- **State:**
-  - `animeName` (string): Stores the name of the anime entered by the user.
-  - `similarAnimes` (array): Stores the list of similar animes returned by the backend.
-
-- **Functions:**
-  - `handleSearch`: Fetches similar animes from the backend based on the user's input.
-
-### `AnimeChild`
-
-- **Description:** A child component that displays the details of a similar anime including the title, similarity percentage, and main image.
-
-- **Props:**
-  - `animeDetails` (object): Contains details about the anime (title, main picture, etc.).
-  - `sim` (float): The similarity score between the input anime and this anime.
-
-## Project Structure
-
-```plaintext
-anime_recommender/
-│
-├── app.py                    # Flask application
-├── id_weights.pkl            # Serialized anime ID weights after getting trained through TensorFlow model
-├── anime_data/               # Directory containing CSV files with anime data (optional)
-├── frontend/                 # React application directory
-│   ├── src/
-│   │   ├── App.js            # Main React component
-│   │   ├── index.js          # React entry point
-│   │   └── AnimeChild.js     # Child component for displaying anime details
-│   └── public/
-│       └── index.html        # HTML template
-└── README.md                 # Project documentation
+```bash
+cd frontend && npm test && npm run lint && npm run build
 ```
 
-## License
+## Limitations and catalog coverage
 
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
+- Recommendations come from popular, non-adult titles that the model knows: **2,082 of 17,560** titles when measured in
+  December 2026.
+- Titles newer than the training data are not in the model.
+- Recommendation quality has not been measured, and a similarity score is not a chance that you will like something.
+- The model file came with the original project; how it was trained cannot be fully traced.
+
+Full list: [known limitations](docs/KNOWN-LIMITATIONS.md).
+
+## Documents
+
+[Architecture](docs/ARCHITECTURE.md) · [Recommendation engine](docs/RECOMMENDATION-ENGINE.md) ·
+[Model provenance](docs/MODEL-PROVENANCE.md) · [Discovery modes](docs/DISCOVERY-MODES.md) · [API](docs/API-CONTRACTS.md) ·
+[Benchmarks](docs/BENCHMARK-RESULTS.md) · [Test report](docs/TEST-REPORT.md) ·
+[Security and privacy](docs/SECURITY-AND-PRIVACY.md) · [Deployment](docs/DEPLOYMENT-GUIDE.md) ·
+[Limitations](docs/KNOWN-LIMITATIONS.md)
+
+## Credits and licence
+
+The original project and its trained weights are by
+[orangeappleak](https://github.com/orangeappleak/anime_recommender) with later contributors in this repository's history.
+Titles and images are served by MyAnimeList. The repository has no licence file, so no right to redistribute the code,
+weights or data is implied. The first version's server files remain in the git history.
